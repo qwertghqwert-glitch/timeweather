@@ -3,23 +3,14 @@ loaderVersion="[36,)"
 license="MIT"
 
 [[mods]]
-modId="timeweather"
-version="1.0.0"
-displayName="Time & Weather Visual"
-description='''
-Client-side visual time and weather control (cosmetic only).
-'''
+modId="visualweather"
+version="1.0"
+displayName="Visual Time & Weather"
+description="Client-side visual time and weather changer."
 
-[[dependencies.timeweather]]
+[[dependencies.visualweather]]
     modId="forge"
     mandatory=true
     versionRange="[36,)"
     ordering="NONE"
-    side="BOTH"
-
-[[dependencies.timeweather]]
-    modId="minecraft"
-    mandatory=true
-    versionRange="[1.16.5,1.17)"
-    ordering="NONE"
-    side="BOTH"
+    side="CLIENT"
