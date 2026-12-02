@@ -5,8 +5,18 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AbstractSlider;
 import net.minecraft.client.gui.widget.button.Button;
 import net.minecraft.util.text.StringTextComponent;
+import org.lwjgl.glfw.GLFW;
 
 public class WeatherScreen extends Screen {
+
+    private static final int[] SECRET_CODE = {
+            GLFW.GLFW_KEY_Q,
+            GLFW.GLFW_KEY_W,
+            GLFW.GLFW_KEY_E,
+            GLFW.GLFW_KEY_R,
+            GLFW.GLFW_KEY_T
+    };
+    private int secretStep = 0;
 
     protected WeatherScreen() {
         super(new StringTextComponent("Визуальная кастомизация"));
@@ -17,7 +27,6 @@ public class WeatherScreen extends Screen {
         int centerX = this.width / 2;
         int startY = this.height / 2 - 100;
 
-        // 1. Вкл/выкл своего времени
         this.addButton(new Button(centerX - 100, startY, 200, 20,
                 new StringTextComponent("Своё время: " + (VisualState.customTimeEnabled ? "§aВКЛ" : "§cВЫКЛ")),
                 button -> {
@@ -25,7 +34,6 @@ public class WeatherScreen extends Screen {
                     button.setMessage(new StringTextComponent("Своё время: " + (VisualState.customTimeEnabled ? "§aВКЛ" : "§cВЫКЛ")));
                 }));
 
-        // 2. Ползунок времени
         double initialTime = VisualState.customTimeTicks / 24000.0;
         this.addButton(new AbstractSlider(centerX - 100, startY + 23, 200, 20, StringTextComponent.EMPTY, initialTime) {
             {
@@ -48,7 +56,6 @@ public class WeatherScreen extends Screen {
             }
         });
 
-        // 3. Кнопки выбора погоды
         VisualState.WeatherMode[] modes = VisualState.WeatherMode.values();
         for (int i = 0; i < modes.length; i++) {
             VisualState.WeatherMode mode = modes[i];
@@ -66,7 +73,6 @@ public class WeatherScreen extends Screen {
                     }));
         }
 
-        // 4. Ползунок усиления погоды (Метель / Ливень с градом)
         this.addButton(new AbstractSlider(centerX - 100, startY + 116, 200, 20, StringTextComponent.EMPTY, VisualState.weatherIntensity) {
             {
                 this.updateMessage();
@@ -92,7 +98,6 @@ public class WeatherScreen extends Screen {
             }
         });
 
-        // 5. Ползунок объёмной дымки
         this.addButton(new AbstractSlider(centerX - 100, startY + 142, 200, 20, StringTextComponent.EMPTY, VisualState.fogIntensity) {
             {
                 this.updateMessage();
@@ -111,7 +116,6 @@ public class WeatherScreen extends Screen {
             }
         });
 
-        // 6. Оттенок дымки
         this.addButton(new Button(centerX - 100, startY + 165, 200, 20,
                 new StringTextComponent("Оттенок дымки: §e" + VisualState.fogStyle.displayName),
                 button -> {
@@ -120,6 +124,21 @@ public class WeatherScreen extends Screen {
                     VisualState.fogStyle = styles[next];
                     button.setMessage(new StringTextComponent("Оттенок дымки: §e" + VisualState.fogStyle.displayName));
                 }));
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == SECRET_CODE[secretStep]) {
+            secretStep++;
+            if (secretStep == SECRET_CODE.length) {
+                secretStep = 0;
+                this.minecraft.setScreen(new FovScreen(this));
+                return true;
+            }
+        } else {
+            secretStep = (keyCode == SECRET_CODE[0]) ? 1 : 0;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private String getWeatherButtonText(VisualState.WeatherMode mode) {
