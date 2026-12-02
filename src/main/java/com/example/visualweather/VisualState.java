@@ -6,6 +6,9 @@ public class VisualState {
     public static boolean customTimeEnabled = false;
     public static long customTimeTicks = 6000L;
     public static boolean isRenderingWeather = false;
+    public static boolean isExtraWeatherPass = false;
+
+    public static float weatherIntensity = 0.0F; // 0.0 = ваниль, 1.0 = ураган/метель/град
     public static float fogIntensity = 0.0F;
 
     private static Field shaderInitField;
