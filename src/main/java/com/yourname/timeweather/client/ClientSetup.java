@@ -37,17 +37,18 @@ public class ClientSetup {
             if (mc.level != null) {
                 // Дождь и снег
                 if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
-                    mc.level.setRainLevel(1.0F); 
+                    mc.level.setRainStrength(1.0F); // Исправлено на setRainStrength
                 } else {
-                    mc.level.setRainLevel(0.0F);
+                    mc.level.setRainStrength(0.0F);
                 }
 
                 // Гроза
                 if (ClientVisualState.thunderEnabled) {
-                    mc.level.setThunderLevel(1.0F);
+                    mc.level.setThunderStrength(1.0F); // Исправлено на setThunderStrength
                 } else {
-                    mc.level.setThunderLevel(0.0F);
+                    mc.level.setThunderStrength(0.0F);
                 }
             }
         }
     }
+}
