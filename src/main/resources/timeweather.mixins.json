@@ -6,7 +6,8 @@
   "refmap": "timeweather.refmap.json",
   "mixins": [],
   "client": [
-    "ClientWorldMixin"
+    "ClientWorldMixin",
+    "ClientWeatherMixin" 
   ],
   "injectors": {
     "defaultRequire": 1
