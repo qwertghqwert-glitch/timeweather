@@ -3,12 +3,12 @@ loaderVersion="[36,)"
 license="MIT"
 
 [[mods]]
-modId="visualweather"
+modId="timeweather"
 version="1.0"
 displayName="Visual Time & Weather"
 description="Client-side visual time and weather changer."
 
-[[dependencies.visualweather]]
+[[dependencies.timeweather]]
     modId="forge"
     mandatory=true
     versionRange="[36,)"
