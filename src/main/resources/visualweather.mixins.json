@@ -1,1 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.example.visualweather.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "visualweather.refmap.json",
+  "client": [
+    "ClientWorldMixin",
+    "BiomeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
 
