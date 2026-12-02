@@ -9,7 +9,30 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
+import java.lang.reflect.Field;
+
 public class ClientSetup {
+
+    private static Field rainLevelField;
+    private static Field thunderLevelField;
+
+    static {
+        try {
+            for (Field f : ClientWorld.class.getDeclaredFields()) {
+                if (f.getType() == float.class) {
+                    if (f.getName().equals("field_217429_h") || f.getName().equals("rainLevel")) {
+                        rainLevelField = f;
+                        rainLevelField.setAccessible(true);
+                    } else if (f.getName().equals("field_217430_i") || f.getName().equals("thunderLevel")) {
+                        thunderLevelField = f;
+                        thunderLevelField.setAccessible(true);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     @Mod.EventBusSubscriber(modid = "timeweather", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class ModEvents {
@@ -36,20 +59,30 @@ public class ClientSetup {
             if (mc.level instanceof ClientWorld) {
                 ClientWorld world = (ClientWorld) mc.level;
 
-                // Время (если хочешь, чтобы не мигало — пока оставим выключенным)
+                // Время
                 if (ClientVisualState.customTimeEnabled && ClientVisualState.customTime >= 0) {
                     world.setDayTime(ClientVisualState.customTime);
                 }
 
-                // Погода: включаем дождь (и снег, если холодный биом)
-                if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
-                    world.getLevelData().setRaining(true);
-                } else {
-                    world.getLevelData().setRaining(false);
+                // Визуальная погода (обход сервера через рефлексию)
+                try {
+                    if (rainLevelField != null) {
+                        if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
+                            rainLevelField.setFloat(world, 1.0F);
+                        } else {
+                            rainLevelField.setFloat(world, 0.0F);
+                        }
+                    }
+                    if (thunderLevelField != null) {
+                        if (ClientVisualState.thunderEnabled) {
+                            thunderLevelField.setFloat(world, 1.0F);
+                        } else {
+                            thunderLevelField.setFloat(world, 0.0F);
+                        }
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
-
-                // Гроза: можно попробовать включить через уровень, но в 1.16.5 это сложно.
-                // Пока оставим только дождь и снег, они точно работают.
             }
         }
     }
