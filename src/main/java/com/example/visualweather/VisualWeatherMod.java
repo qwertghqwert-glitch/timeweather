@@ -14,6 +14,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL11;
 
 @Mod("visualweather")
 public class VisualWeatherMod {
@@ -37,18 +38,32 @@ public class VisualWeatherMod {
     }
 
     private float getTargetFogDensity() {
-        // Плавная кривая: уже на 25-35% видна красивая объёмная дымка, на 100% — плотный туман
-        return (float) Math.pow(VisualState.fogIntensity, 1.35) * 0.15F;
+        return (float) Math.pow(VisualState.fogIntensity, 1.35) * 0.16F;
+    }
+
+    private void applyShaderCompatibleFog() {
+        float density = getTargetFogDensity();
+        // Дистанция в блоках для шейдеров (от 140 блоков при 10% до 10 блоков при 100%)
+        float fogEnd = Math.max(10.0F, 150.0F * (1.0F - VisualState.fogIntensity * 0.93F));
+        float fogStart = fogEnd * 0.12F;
+
+        RenderSystem.enableFog();
+        RenderSystem.fogMode(GlStateManager.FogMode.EXP2);
+        RenderSystem.fogDensity(density);
+        RenderSystem.fogStart(fogStart);
+        RenderSystem.fogEnd(fogEnd);
+
+        // Прямая запись в OpenGL для перехвата шейдерами OptiFine
+        GL11.glFogf(GL11.GL_FOG_DENSITY, density);
+        GL11.glFogf(GL11.GL_FOG_START, fogStart);
+        GL11.glFogf(GL11.GL_FOG_END, fogEnd);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onFogDensity(EntityViewRenderEvent.FogDensity event) {
         if (VisualState.fogIntensity > 0.005F && event.getInfo().getFluidInCamera().isEmpty()) {
-            float density = getTargetFogDensity();
-            RenderSystem.enableFog();
-            RenderSystem.fogMode(GlStateManager.FogMode.EXP2);
-            RenderSystem.fogDensity(density);
-            event.setDensity(density);
+            applyShaderCompatibleFog();
+            event.setDensity(getTargetFogDensity());
             event.setCanceled(true);
         }
     }
@@ -56,10 +71,7 @@ public class VisualWeatherMod {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderFog(EntityViewRenderEvent.RenderFogEvent event) {
         if (VisualState.fogIntensity > 0.005F && event.getInfo().getFluidInCamera().isEmpty()) {
-            float density = getTargetFogDensity();
-            RenderSystem.enableFog();
-            RenderSystem.fogMode(GlStateManager.FogMode.EXP2);
-            RenderSystem.fogDensity(density);
+            applyShaderCompatibleFog();
         }
     }
 
@@ -69,7 +81,6 @@ public class VisualWeatherMod {
             float brightness = Math.max(0.18F, (event.getRed() + event.getGreen() + event.getBlue()) / 3.0F);
             switch (VisualState.fogStyle) {
                 case SKY:
-                    // Лёгкое атмосферное рассеивание поверх цвета неба
                     event.setRed(Math.min(1.0F, event.getRed() * 1.12F + 0.04F));
                     event.setGreen(Math.min(1.0F, event.getGreen() * 1.12F + 0.04F));
                     event.setBlue(Math.min(1.0F, event.getBlue() * 1.15F + 0.06F));
