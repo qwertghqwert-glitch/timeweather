@@ -1,7 +1,6 @@
 package com.yourname.timeweather.client;
 
 import com.yourname.timeweather.client.gui.TimeWeatherScreen;
-import com.yourname.timeweather.mixin.ClientWorldAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraftforge.api.distmarker.Dist;
@@ -36,23 +35,15 @@ public class ClientSetup {
 
             if (mc.level instanceof ClientWorld) {
                 ClientWorld world = (ClientWorld) mc.level;
-                ClientWorldAccessor accessor = (ClientWorldAccessor) world;
 
+                // Время
                 if (ClientVisualState.customTimeEnabled && ClientVisualState.customTime >= 0) {
                     world.setDayTime(ClientVisualState.customTime);
                 }
 
-                if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
-                    accessor.setRainLevel(1.0F);
-                } else {
-                    accessor.setRainLevel(0.0F);
-                }
-
-                if (ClientVisualState.thunderEnabled) {
-                    accessor.setThunderLevel(1.0F);
-                } else {
-                    accessor.setThunderLevel(0.0F);
-                }
+                // Погода (через LevelData)
+                boolean isRaining = ClientVisualState.rainEnabled || ClientVisualState.snowEnabled;
+                world.getLevelData().setRaining(isRaining);
             }
         }
     }
