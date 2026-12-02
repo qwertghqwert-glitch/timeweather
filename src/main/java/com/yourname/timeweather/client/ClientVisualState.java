@@ -1,7 +1,7 @@
 package com.yourname.timeweather.client;
 
 public class ClientVisualState {
-    // 0 - 24000 ticks，-1 表示不覆盖
+    // 0 - 24000 ticks, -1 = отключено
     public static long customTime = -1;
     public static boolean customTimeEnabled = false;
 
