@@ -36,14 +36,20 @@ public class ClientSetup {
             if (mc.level instanceof ClientWorld) {
                 ClientWorld world = (ClientWorld) mc.level;
 
-                // Время
+                // Время (если хочешь, чтобы не мигало — пока оставим выключенным)
                 if (ClientVisualState.customTimeEnabled && ClientVisualState.customTime >= 0) {
                     world.setDayTime(ClientVisualState.customTime);
                 }
 
-                // Погода (через LevelData)
-                boolean isRaining = ClientVisualState.rainEnabled || ClientVisualState.snowEnabled;
-                world.getLevelData().setRaining(isRaining);
+                // Погода: включаем дождь (и снег, если холодный биом)
+                if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
+                    world.getLevelData().setRaining(true);
+                } else {
+                    world.getLevelData().setRaining(false);
+                }
+
+                // Гроза: можно попробовать включить через уровень, но в 1.16.5 это сложно.
+                // Пока оставим только дождь и снег, они точно работают.
             }
         }
     }
