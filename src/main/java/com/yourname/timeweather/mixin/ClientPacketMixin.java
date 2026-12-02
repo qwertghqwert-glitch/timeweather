@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientPlayNetHandler.class)
 public class ClientPacketMixin {
 
-    // Блокируем серверное время (чтобы не мигало)
+    // Блокируем пакеты сервера, чтобы он не сбивал наше визуальное время
     @Inject(method = "handleTimeUpdate", at = @At("HEAD"), cancellable = true, require = 0)
     private void onHandleTimeUpdate(SUpdateTimePacket packetIn, CallbackInfo ci) {
         if (ClientVisualState.customTimeEnabled) {
@@ -20,10 +20,9 @@ public class ClientPacketMixin {
         }
     }
 
-    // Блокируем серверную погоду
+    // Блокируем пакеты сервера, чтобы он не выключал наш визуальный дождь
     @Inject(method = "handleChangeGameState", at = @At("HEAD"), cancellable = true, require = 0)
     private void onChangeGameState(SChangeGameStatePacket packetIn, CallbackInfo ci) {
-        // Если мы включили свои осадки, не даем серверу их выключить
         if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled || ClientVisualState.thunderEnabled) {
             ci.cancel();
         }
