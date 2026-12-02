@@ -40,7 +40,6 @@ public class VisualWeatherMod {
         if (VisualState.fogIntensity > 0.005F && event.getInfo().getFluidInCamera().isEmpty()) {
             RenderSystem.enableFog();
             RenderSystem.fogMode(GlStateManager.FogMode.EXP2);
-            // Квадратичная кривая для плавной регулировки лёгкой шейдерной дымки
             float density = VisualState.fogIntensity * VisualState.fogIntensity * 0.045F;
             event.setDensity(density);
             event.setCanceled(true);
@@ -50,7 +49,6 @@ public class VisualWeatherMod {
     @SubscribeEvent
     public void onFogColors(EntityViewRenderEvent.FogColors event) {
         if (VisualState.fogIntensity > 0.005F && VisualState.fogStyle != VisualState.FogStyle.SKY && event.getInfo().getFluidInCamera().isEmpty()) {
-            // Учитываем текущую яркость суток, чтобы туман не светился ночью
             float brightness = Math.max(0.12F, (event.getRed() + event.getGreen() + event.getBlue()) / 3.0F);
             switch (VisualState.fogStyle) {
                 case COOL:
