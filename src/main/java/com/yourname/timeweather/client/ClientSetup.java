@@ -24,13 +24,30 @@ public class ClientSetup {
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
 
+            Minecraft mc = Minecraft.getInstance();
+
             // Открытие меню по кнопке "\"
             while (KeyBindings.OPEN_PANEL.consumeClick()) {
-                Minecraft mc = Minecraft.getInstance();
                 if (mc.screen == null) {
                     mc.setScreen(new TimeWeatherScreen());
                 }
             }
+
+            // Включение погоды (визуально для клиента)
+            if (mc.level != null) {
+                // Дождь и снег
+                if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
+                    mc.level.setRainLevel(1.0F); 
+                } else {
+                    mc.level.setRainLevel(0.0F);
+                }
+
+                // Гроза
+                if (ClientVisualState.thunderEnabled) {
+                    mc.level.setThunderLevel(1.0F);
+                } else {
+                    mc.level.setThunderLevel(0.0F);
+                }
+            }
         }
     }
-}
