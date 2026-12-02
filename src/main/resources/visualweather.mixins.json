@@ -7,7 +7,8 @@
   "client": [
     "ClientWorldMixin",
     "ClientWorldInfoMixin",
-    "BiomeMixin"
+    "BiomeMixin",
+    "DimensionTypeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
