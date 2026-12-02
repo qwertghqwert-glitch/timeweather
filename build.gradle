@@ -1,33 +1,31 @@
 buildscript {
     repositories {
-        maven { url = 'https://maven.minecraftforge.net' }
-        maven { url = 'https://repo.spongepowered.org/maven' }
+        maven { url = 'https://minecraftforge.net' }
+        maven { url = 'https://spongepowered.org' }
         mavenCentral()
     }
     dependencies {
         classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+', changing: true
-        classpath group: 'org.spongepowered', name: 'mixingradle', version: '0.7+'
+        classpath 'org.spongepowered:mixingradle:0.7.+'
     }
 }
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'org.spongepowered.mixin'
 
-version = '1.0.0'
-group = 'com.yourname.timeweather'
-archivesBaseName = 'timeweather'
+version = '1.0'
+group = 'com.example.visualweather'
+archivesBaseName = 'visualweather'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
 minecraft {
     mappings channel: 'official', version: '1.16.5'
     runs {
         client {
             workingDirectory project.file('run')
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            property 'mixin.debug.export', 'true'
-            args '-mixin.config=timeweather.mixins.json'
+            arg "-mixin.config=visualweather.mixins.json"
             mods {
-                timeweather {
+                visualweather {
                     source sourceSets.main
                 }
             }
@@ -36,11 +34,28 @@ minecraft {
 }
 
 mixin {
-    add sourceSets.main, "timeweather.refmap.json"
-    config "timeweather.mixins.json"
+    add sourceSets.main, "visualweather.refmap.json"
+}
+
+repositories {
+    maven { url = 'https://spongepowered.org' }
 }
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.16.5-36.2.34'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+jar {
+    manifest {
+        attributes([
+            "Specification-Title": "visualweather",
+            "Specification-Vendor": "example",
+            "Specification-Version": "1",
+            "Implementation-Title": project.name,
+            "Implementation-Version": "${version}",
+            "Implementation-Vendor": "example",
+            "MixinConfigs": "visualweather.mixins.json"
+        ])
+    }
 }
