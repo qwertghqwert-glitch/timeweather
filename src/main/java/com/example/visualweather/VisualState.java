@@ -1,11 +1,39 @@
 package com.example.visualweather;
 
+import java.lang.reflect.Field;
+
 public class VisualState {
     public static boolean customTimeEnabled = false;
     public static long customTimeTicks = 6000L;
     public static boolean isRenderingWeather = false;
-
     public static float fogIntensity = 0.0F;
+
+    private static Field shaderInitField;
+    private static boolean shaderFieldChecked = false;
+    private static long lastShaderCheck = 0L;
+    private static boolean cachedShadersActive = false;
+
+    public static boolean isShadersActive() {
+        long now = System.currentTimeMillis();
+        if (now - lastShaderCheck < 500L) {
+            return cachedShadersActive;
+        }
+        lastShaderCheck = now;
+        try {
+            if (!shaderFieldChecked) {
+                shaderFieldChecked = true;
+                Class<?> shadersClass = Class.forName("net.optifine.shaders.Shaders");
+                shaderInitField = shadersClass.getField("isShaderPackInitialized");
+            }
+            if (shaderInitField != null) {
+                cachedShadersActive = shaderInitField.getBoolean(null);
+                return cachedShadersActive;
+            }
+        } catch (Throwable ignored) {
+        }
+        cachedShadersActive = false;
+        return false;
+    }
 
     public enum WeatherMode {
         SERVER("Как на сервере"),
@@ -22,7 +50,8 @@ public class VisualState {
         SKY("Как небо"),
         COOL("Холодный"),
         WARM("Тёплый (закат)"),
-        WHITE("Молочный");
+        WHITE("Молочный"),
+        PURPLE("Фиолетовый");
 
         public final String displayName;
         FogStyle(String name) { this.displayName = name; }
