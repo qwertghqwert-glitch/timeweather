@@ -20,36 +20,21 @@ public abstract class ClientWorldMixin {
 
     @Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true)
     private void onGetRainLevel(float delta, CallbackInfoReturnable<Float> cir) {
-        if ((Object) this instanceof ClientWorld) {
-            if (VisualState.isRenderingSky && VisualState.weatherMode != VisualState.WeatherMode.SERVER) {
+        if ((Object) this instanceof ClientWorld && VisualState.weatherMode != VisualState.WeatherMode.SERVER) {
+            if (VisualState.isRenderingWeather && VisualState.weatherMode != VisualState.WeatherMode.CLEAR) {
+                cir.setReturnValue(1.0F);
+            } else {
                 cir.setReturnValue(0.0F);
-                return;
-            }
-            switch (VisualState.weatherMode) {
-                case CLEAR:
-                    cir.setReturnValue(0.0F);
-                    break;
-                case RAIN:
-                case SNOW:
-                case THUNDER:
-                    cir.setReturnValue(1.0F);
-                    break;
-                default:
-                    break;
             }
         }
     }
 
     @Inject(method = "getThunderLevel", at = @At("HEAD"), cancellable = true)
     private void onGetThunderLevel(float delta, CallbackInfoReturnable<Float> cir) {
-        if ((Object) this instanceof ClientWorld) {
-            if (VisualState.isRenderingSky && VisualState.weatherMode != VisualState.WeatherMode.SERVER) {
-                cir.setReturnValue(0.0F);
-                return;
-            }
-            if (VisualState.weatherMode == VisualState.WeatherMode.THUNDER) {
+        if ((Object) this instanceof ClientWorld && VisualState.weatherMode != VisualState.WeatherMode.SERVER) {
+            if (VisualState.isRenderingWeather && VisualState.weatherMode == VisualState.WeatherMode.THUNDER) {
                 cir.setReturnValue(1.0F);
-            } else if (VisualState.weatherMode != VisualState.WeatherMode.SERVER) {
+            } else {
                 cir.setReturnValue(0.0F);
             }
         }
