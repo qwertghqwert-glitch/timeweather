@@ -9,7 +9,7 @@ public class KeyBindings {
     public static final KeyBinding OPEN_PANEL = new KeyBinding(
             "key.timeweather.open_panel",
             InputMappings.Type.KEYSYM,
-            GLFW.GLFW_KEY_BACKSLASH,
+            GLFW.GLFW_KEY_BACKSLASH, // Кнопка "\"
             "key.categories.timeweather"
     );
 
