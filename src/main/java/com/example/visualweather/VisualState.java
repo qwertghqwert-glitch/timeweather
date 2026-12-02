@@ -5,8 +5,7 @@ public class VisualState {
     public static long customTimeTicks = 6000L;
     public static boolean isRenderingWeather = false;
 
-    // Настройки объёмной дымки (тумана)
-    public static float fogIntensity = 0.0F; // 0.0 = выкл, 1.0 = максимум
+    public static float fogIntensity = 0.0F;
 
     public enum WeatherMode {
         SERVER("Как на сервере"),
