@@ -2,7 +2,8 @@ package com.example.visualweather;
 
 public class VisualState {
     public static boolean customTimeEnabled = false;
-    public static long customTimeTicks = 6000L; // По умолчанию день (12:00)
+    public static long customTimeTicks = 6000L;
+    public static boolean isRenderingSky = false;
 
     public enum WeatherMode {
         SERVER("Как на сервере"),
@@ -17,4 +18,3 @@ public class VisualState {
 
     public static WeatherMode weatherMode = WeatherMode.SERVER;
 }
-
