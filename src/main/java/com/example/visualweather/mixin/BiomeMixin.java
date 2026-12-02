@@ -11,15 +11,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Biome.class)
 public class BiomeMixin {
 
+    @Inject(method = "getPrecipitation", at = @At("HEAD"), cancellable = true)
+    private void onGetPrecipitation(CallbackInfoReturnable<Biome.RainType> cir) {
+        switch (VisualState.weatherMode) {
+            case SNOW:
+                cir.setReturnValue(Biome.RainType.SNOW);
+                break;
+            case RAIN:
+            case THUNDER:
+                cir.setReturnValue(Biome.RainType.RAIN);
+                break;
+            case CLEAR:
+                cir.setReturnValue(Biome.RainType.NONE);
+                break;
+            default:
+                break;
+        }
+    }
+
     @Inject(method = "getTemperature(Lnet/minecraft/util/math/BlockPos;)F", at = @At("HEAD"), cancellable = true)
     private void onGetTemperature(BlockPos pos, CallbackInfoReturnable<Float> cir) {
         if (VisualState.weatherMode == VisualState.WeatherMode.SNOW) {
-            // Температура ниже 0.15F заставляет клиент рендерить снег вместо дождя
             cir.setReturnValue(0.0F);
         } else if (VisualState.weatherMode == VisualState.WeatherMode.RAIN || VisualState.weatherMode == VisualState.WeatherMode.THUNDER) {
-            // В зимних биомах тоже пойдет дождь, если выбран именно дождь
             cir.setReturnValue(0.5F);
         }
     }
 }
-
