@@ -1,1 +1,13 @@
-
+{
+  "required": true,
+  "package": "com.yourname.timeweather.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "timeweather.refmap.json",
+  "mixins": [],
+  "client": [
+    "ClientWorldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
