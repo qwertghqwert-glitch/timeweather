@@ -21,7 +21,8 @@ public abstract class ClientWorldMixin {
     @Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true)
     private void onGetRainLevel(float delta, CallbackInfoReturnable<Float> cir) {
         if ((Object) this instanceof ClientWorld && VisualState.weatherMode != VisualState.WeatherMode.SERVER) {
-            if (VisualState.isRenderingWeather && VisualState.weatherMode != VisualState.WeatherMode.CLEAR) {
+            boolean allowWeather = VisualState.isRenderingWeather || VisualState.isShadersActive();
+            if (allowWeather && VisualState.weatherMode != VisualState.WeatherMode.CLEAR) {
                 cir.setReturnValue(1.0F);
             } else {
                 cir.setReturnValue(0.0F);
@@ -32,7 +33,8 @@ public abstract class ClientWorldMixin {
     @Inject(method = "getThunderLevel", at = @At("HEAD"), cancellable = true)
     private void onGetThunderLevel(float delta, CallbackInfoReturnable<Float> cir) {
         if ((Object) this instanceof ClientWorld && VisualState.weatherMode != VisualState.WeatherMode.SERVER) {
-            if (VisualState.isRenderingWeather && VisualState.weatherMode == VisualState.WeatherMode.THUNDER) {
+            boolean allowWeather = VisualState.isRenderingWeather || VisualState.isShadersActive();
+            if (allowWeather && VisualState.weatherMode == VisualState.WeatherMode.THUNDER) {
                 cir.setReturnValue(1.0F);
             } else {
                 cir.setReturnValue(0.0F);
