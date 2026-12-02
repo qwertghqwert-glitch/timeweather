@@ -8,8 +8,12 @@ public class VisualState {
     public static boolean isRenderingWeather = false;
     public static boolean isExtraWeatherPass = false;
 
-    public static float weatherIntensity = 0.0F; // 0.0 = ваниль, 1.0 = ураган/метель/град
+    public static float weatherIntensity = 0.0F;
     public static float fogIntensity = 0.0F;
+
+    // Секретный FOV
+    public static boolean customFovEnabled = false;
+    public static float customFov = 110.0F;
 
     private static Field shaderInitField;
     private static boolean shaderFieldChecked = false;
