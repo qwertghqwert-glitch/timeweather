@@ -22,12 +22,12 @@ public class TimeWeatherScreen extends Screen {
         int centerX = this.width / 2;
         int startY = this.height / 2 - 60;
 
-        // Правильный конструктор Slider для 1.16.5
+        // Ползунок времени
         timeSlider = new Slider(
                 centerX - 100, startY, 200, 20,
                 new StringTextComponent("Time: "),
                 new StringTextComponent(" ticks"),
-                0.0D, 24000.0D, 
+                0.0D, 24000.0D,
                 ClientVisualState.customTimeEnabled ? (double) ClientVisualState.customTime : 6000.0D,
                 true, true,
                 b -> {
@@ -38,6 +38,7 @@ public class TimeWeatherScreen extends Screen {
         );
         this.addButton(timeSlider);
 
+        // Кнопка дождя
         this.addButton(new Button(
                 centerX - 100, startY + 40, 95, 20,
                 new StringTextComponent(toggleText("Rain", ClientVisualState.rainEnabled)),
@@ -47,6 +48,7 @@ public class TimeWeatherScreen extends Screen {
                 }
         ));
 
+        // Кнопка снега
         this.addButton(new Button(
                 centerX + 5, startY + 40, 95, 20,
                 new StringTextComponent(toggleText("Snow", ClientVisualState.snowEnabled)),
@@ -56,6 +58,7 @@ public class TimeWeatherScreen extends Screen {
                 }
         ));
 
+        // Кнопка грозы
         this.addButton(new Button(
                 centerX - 100, startY + 70, 95, 20,
                 new StringTextComponent(toggleText("Thunder", ClientVisualState.thunderEnabled)),
@@ -65,6 +68,7 @@ public class TimeWeatherScreen extends Screen {
                 }
         ));
 
+        // Сброс времени
         this.addButton(new Button(
                 centerX + 5, startY + 70, 95, 20,
                 new StringTextComponent("Reset Time"),
@@ -73,10 +77,12 @@ public class TimeWeatherScreen extends Screen {
                     ClientVisualState.customTime = -1;
                     if (timeSlider != null) {
                         timeSlider.setValue(6000.0D);
+                        timeSlider.setMessage(new StringTextComponent("Time: 6000 ticks"));
                     }
                 }
         ));
 
+        // Кнопка закрытия
         this.addButton(new Button(
                 centerX - 50, startY + 110, 100, 20,
                 new StringTextComponent("Done"),
