@@ -41,7 +41,6 @@ public abstract class WorldRendererMixin {
 
             for (int i = 1; i <= extraPasses; i++) {
                 RenderSystem.pushMatrix();
-                // Наклон полос осадков для эффекта сильного бокового ветра
                 float tiltAngle = (7.0F + i * 5.5F) * VisualState.weatherIntensity;
                 float dirZ = (i % 2 == 0) ? 0.65F : -0.45F;
                 RenderSystem.rotatef(tiltAngle, 1.0F, 0.0F, dirZ);
@@ -81,14 +80,12 @@ public abstract class WorldRendererMixin {
             for (int i = 0; i < count; i++) {
                 double px = center.getX() + (rand.nextDouble() - 0.5D) * 26.0D;
                 double pz = center.getZ() + (rand.nextDouble() - 0.5D) * 26.0D;
-                int groundY = world.getHeight(Heightmap.Type.MOTION_BLOCKING, new BlockPos(px, 0, pz)).getY();
+                int groundY = world.getHeight(Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(px), (int) Math.floor(pz));
 
                 if (VisualState.weatherMode == VisualState.WeatherMode.SNOW) {
-                    // Вихревые снежинки метели в воздухе
                     double py = Math.max(groundY + 0.5D, center.getY() + (rand.nextDouble() - 0.3D) * 14.0D);
                     world.addParticle(ParticleTypes.WHITE_ASH, px, py, pz, windX, -0.12D, windZ);
                 } else {
-                    // Градины в воздухе и плотные брызги на земле при ливне/грозе
                     double py = Math.max(groundY + 1.0D, center.getY() + 3.0D + rand.nextDouble() * 12.0D);
                     world.addParticle(ParticleTypes.SPIT, px, py, pz, windX * 0.7D, -0.95D, windZ * 0.7D);
                     if (groundY <= center.getY() + 12) {
@@ -101,4 +98,3 @@ public abstract class WorldRendererMixin {
         VisualState.isRenderingWeather = false;
     }
 }
- 
