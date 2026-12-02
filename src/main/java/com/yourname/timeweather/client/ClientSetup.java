@@ -1,7 +1,9 @@
 package com.yourname.timeweather.client;
 
 import com.yourname.timeweather.client.gui.TimeWeatherScreen;
+import com.yourname.timeweather.mixin.ClientWorldAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -26,17 +28,34 @@ public class ClientSetup {
 
             Minecraft mc = Minecraft.getInstance();
 
-            // Открытие меню по кнопке "\"
             while (KeyBindings.OPEN_PANEL.consumeClick()) {
                 if (mc.screen == null) {
                     mc.setScreen(new TimeWeatherScreen());
                 }
             }
 
-            // Включение погоды (только дождь/снег, без грозы, чтобы не было ошибки компиляции)
-            if (mc.level != null) {
-                boolean isRaining = ClientVisualState.rainEnabled || ClientVisualState.snowEnabled;
-                mc.level.getLevelData().setRaining(isRaining);
+            if (mc.level instanceof ClientWorld) {
+                ClientWorld world = (ClientWorld) mc.level;
+                ClientWorldAccessor accessor = (ClientWorldAccessor) world;
+
+                // Время (локально)
+                if (ClientVisualState.customTimeEnabled && ClientVisualState.customTime >= 0) {
+                    accessor.setDayTime(ClientVisualState.customTime);
+                }
+
+                // Дождь / Снег
+                if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
+                    accessor.setRainLevel(1.0F);
+                } else {
+                    accessor.setRainLevel(0.0F);
+                }
+
+                // Гроза
+                if (ClientVisualState.thunderEnabled) {
+                    accessor.setThunderLevel(1.0F);
+                } else {
+                    accessor.setThunderLevel(0.0F);
+                }
             }
         }
     }
