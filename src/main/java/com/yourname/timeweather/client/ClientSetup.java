@@ -1,7 +1,6 @@
 package com.yourname.timeweather.client;
 
 import com.yourname.timeweather.client.gui.TimeWeatherScreen;
-import com.yourname.timeweather.mixin.ClientWorldAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraftforge.api.distmarker.Dist;
@@ -28,6 +27,7 @@ public class ClientSetup {
 
             Minecraft mc = Minecraft.getInstance();
 
+            // Открытие меню по кнопке "\"
             while (KeyBindings.OPEN_PANEL.consumeClick()) {
                 if (mc.screen == null) {
                     mc.setScreen(new TimeWeatherScreen());
@@ -36,26 +36,15 @@ public class ClientSetup {
 
             if (mc.level instanceof ClientWorld) {
                 ClientWorld world = (ClientWorld) mc.level;
-                ClientWorldAccessor accessor = (ClientWorldAccessor) world;
 
                 // Время (локально)
                 if (ClientVisualState.customTimeEnabled && ClientVisualState.customTime >= 0) {
-                    accessor.setDayTime(ClientVisualState.customTime);
+                    world.setDayTime(ClientVisualState.customTime);
                 }
 
-                // Дождь / Снег
-                if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
-                    accessor.setRainLevel(1.0F);
-                } else {
-                    accessor.setRainLevel(0.0F);
-                }
-
-                // Гроза
-                if (ClientVisualState.thunderEnabled) {
-                    accessor.setThunderLevel(1.0F);
-                } else {
-                    accessor.setThunderLevel(0.0F);
-                }
+                // Погода: дождь/снег
+                boolean isRaining = ClientVisualState.rainEnabled || ClientVisualState.snowEnabled;
+                world.getLevelData().setRaining(isRaining);
             }
         }
     }
