@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ClientWorld.class)
 public class ClientWorldMixin {
 
-    @Inject(method = "getDayTime", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getDayTime()J", at = @At("HEAD"), cancellable = true)
     private void onGetDayTime(CallbackInfoReturnable<Long> cir) {
         if (ClientVisualState.customTimeEnabled && ClientVisualState.customTime >= 0) {
             cir.setReturnValue(ClientVisualState.customTime);
