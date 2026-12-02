@@ -33,21 +33,14 @@ public class ClientSetup {
                 }
             }
 
-            // Включение погоды (визуально для клиента)
+            // Включение погоды (через LevelData)
             if (mc.level != null) {
-                // Дождь и снег
-                if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
-                    mc.level.setRainStrength(1.0F); // Исправлено на setRainStrength
-                } else {
-                    mc.level.setRainStrength(0.0F);
-                }
+                boolean isRaining = ClientVisualState.rainEnabled || ClientVisualState.snowEnabled;
+                boolean isThundering = ClientVisualState.thunderEnabled;
 
-                // Гроза
-                if (ClientVisualState.thunderEnabled) {
-                    mc.level.setThunderStrength(1.0F); // Исправлено на setThunderStrength
-                } else {
-                    mc.level.setThunderStrength(0.0F);
-                }
+                // Используем LevelData (данные уровня), где эти методы точно публичные
+                mc.level.getLevelData().setRaining(isRaining);
+                mc.level.getLevelData().setThundering(isThundering);
             }
         }
     }
