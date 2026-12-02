@@ -30,11 +30,10 @@ public class TimeWeatherScreen extends Screen {
                 0.0D, 24000.0D, 
                 ClientVisualState.customTimeEnabled ? (double) ClientVisualState.customTime : 6000.0D,
                 true, true,
-                b -> {}, // onPress (пустой, логика в updateMessage)
-                (slider, value) -> { // ISlider (событие изменения значения)
-                    ClientVisualState.customTime = (long) value;
+                b -> {
+                    ClientVisualState.customTime = (long) timeSlider.getValue();
                     ClientVisualState.customTimeEnabled = true;
-                    slider.setMessage(new StringTextComponent("Time: " + (int)value + " ticks"));
+                    timeSlider.setMessage(new StringTextComponent("Time: " + (int) timeSlider.getValue() + " ticks"));
                 }
         );
         this.addButton(timeSlider);
