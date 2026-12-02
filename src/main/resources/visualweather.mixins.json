@@ -6,10 +6,10 @@
   "refmap": "visualweather.refmap.json",
   "client": [
     "ClientWorldMixin",
+    "ClientWorldInfoMixin",
     "BiomeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   }
 }
-
