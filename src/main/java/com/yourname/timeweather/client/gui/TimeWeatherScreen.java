@@ -22,27 +22,21 @@ public class TimeWeatherScreen extends Screen {
         int centerX = this.width / 2;
         int startY = this.height / 2 - 60;
 
+        // Правильный конструктор Slider для 1.16.5
         timeSlider = new Slider(
                 centerX - 100, startY, 200, 20,
                 new StringTextComponent("Time: "),
                 new StringTextComponent(" ticks"),
-                0, 24000,
-                ClientVisualState.customTimeEnabled ? (int) ClientVisualState.customTime : 6000,
-                true
-        ) {
-            @Override
-            protected void applyValue() {
-                ClientVisualState.customTime = (long) this.getValue();
-                ClientVisualState.customTimeEnabled = true;
-            }
-
-            @Override
-            protected void updateMessage() {
-                this.setMessage(new StringTextComponent(
-                        "Time: " + (int) this.getValue() + " ticks"
-                ));
-            }
-        };
+                0.0D, 24000.0D, 
+                ClientVisualState.customTimeEnabled ? (double) ClientVisualState.customTime : 6000.0D,
+                true, true,
+                b -> {}, // onPress (пустой, логика в updateMessage)
+                (slider, value) -> { // ISlider (событие изменения значения)
+                    ClientVisualState.customTime = (long) value;
+                    ClientVisualState.customTimeEnabled = true;
+                    slider.setMessage(new StringTextComponent("Time: " + (int)value + " ticks"));
+                }
+        );
         this.addButton(timeSlider);
 
         this.addButton(new Button(
@@ -79,7 +73,7 @@ public class TimeWeatherScreen extends Screen {
                     ClientVisualState.customTimeEnabled = false;
                     ClientVisualState.customTime = -1;
                     if (timeSlider != null) {
-                        timeSlider.setValue(6000);
+                        timeSlider.setValue(6000.0D);
                     }
                 }
         ));
