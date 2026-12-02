@@ -33,14 +33,10 @@ public class ClientSetup {
                 }
             }
 
-            // Включение погоды (через LevelData)
+            // Включение погоды (только дождь/снег, без грозы, чтобы не было ошибки компиляции)
             if (mc.level != null) {
                 boolean isRaining = ClientVisualState.rainEnabled || ClientVisualState.snowEnabled;
-                boolean isThundering = ClientVisualState.thunderEnabled;
-
-                // Используем LevelData (данные уровня), где эти методы точно публичные
                 mc.level.getLevelData().setRaining(isRaining);
-                mc.level.getLevelData().setThundering(isThundering);
             }
         }
     }
