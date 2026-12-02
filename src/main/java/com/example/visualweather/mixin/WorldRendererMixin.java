@@ -37,16 +37,21 @@ public abstract class WorldRendererMixin {
                 && VisualState.weatherMode != VisualState.WeatherMode.CLEAR) {
 
             VisualState.isExtraWeatherPass = true;
-            int extraPasses = (int) Math.ceil(VisualState.weatherIntensity * 3.0F);
+            // До 8 плотных слоёв настоящих осадков (в 4 раза сильнее)
+            int extraPasses = (int) Math.ceil(VisualState.weatherIntensity * 8.0F);
 
             for (int i = 1; i <= extraPasses; i++) {
                 RenderSystem.pushMatrix();
-                float tiltAngle = (7.0F + i * 5.5F) * VisualState.weatherIntensity;
-                float dirZ = (i % 2 == 0) ? 0.65F : -0.45F;
+                float tiltAngle = (4.0F + i * 2.2F) * VisualState.weatherIntensity;
+                float dirZ = (i % 2 == 0) ? 0.55F : -0.45F;
                 RenderSystem.rotatef(tiltAngle, 1.0F, 0.0F, dirZ);
 
-                double offset = i * 0.41D;
-                this.renderSnowAndRain(lightTexture, partialTicks, x + offset, y, z - offset);
+                // Смещение сетки по X, Y и Z, чтобы слои не накладывались друг на друга
+                double offsetX = Math.sin(i * 1.7D) * 0.48D;
+                double offsetZ = Math.cos(i * 1.7D) * 0.48D;
+                double offsetY = (i % 4) * 0.25D;
+
+                this.renderSnowAndRain(lightTexture, partialTicks, x + offsetX, y + offsetY, z + offsetZ);
                 RenderSystem.popMatrix();
             }
 
@@ -73,23 +78,25 @@ public abstract class WorldRendererMixin {
 
             Random rand = world.random;
             BlockPos center = new BlockPos(info.getPosition());
-            int count = (int) (VisualState.weatherIntensity * 35);
-            double windX = 0.28D * VisualState.weatherIntensity;
-            double windZ = 0.18D * VisualState.weatherIntensity;
+            int count = (int) (VisualState.weatherIntensity * 65);
+            double windX = 0.35D * VisualState.weatherIntensity;
+            double windZ = 0.22D * VisualState.weatherIntensity;
 
             for (int i = 0; i < count; i++) {
-                double px = center.getX() + (rand.nextDouble() - 0.5D) * 26.0D;
-                double pz = center.getZ() + (rand.nextDouble() - 0.5D) * 26.0D;
+                double px = center.getX() + (rand.nextDouble() - 0.5D) * 24.0D;
+                double pz = center.getZ() + (rand.nextDouble() - 0.5D) * 24.0D;
                 int groundY = world.getHeight(Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(px), (int) Math.floor(pz));
 
                 if (VisualState.weatherMode == VisualState.WeatherMode.SNOW) {
+                    // Ярко-белые вихревые снежинки метели (без серого пепла)
                     double py = Math.max(groundY + 0.5D, center.getY() + (rand.nextDouble() - 0.3D) * 14.0D);
-                    world.addParticle(ParticleTypes.WHITE_ASH, px, py, pz, windX, -0.12D, windZ);
+                    world.addParticle(ParticleTypes.FIREWORK, px, py, pz, windX, -0.14D, windZ);
                 } else {
-                    double py = Math.max(groundY + 1.0D, center.getY() + 3.0D + rand.nextDouble() * 12.0D);
-                    world.addParticle(ParticleTypes.SPIT, px, py, pz, windX * 0.7D, -0.95D, windZ * 0.7D);
+                    // Белые градины и брызги на земле при ливне/грозе
+                    double py = Math.max(groundY + 1.0D, center.getY() + 2.0D + rand.nextDouble() * 12.0D);
+                    world.addParticle(ParticleTypes.FIREWORK, px, py, pz, windX * 0.8D, -1.15D, windZ * 0.8D);
                     if (groundY <= center.getY() + 12) {
-                        world.addParticle(ParticleTypes.RAIN, px, groundY + 0.05D, pz, 0.0D, 0.0D, 0.0D);
+                        world.addParticle(ParticleTypes.SPLASH, px, groundY + 0.05D, pz, 0.0D, 0.0D, 0.0D);
                     }
                 }
             }
