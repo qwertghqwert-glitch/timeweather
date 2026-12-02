@@ -10,17 +10,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ClientWorld.class)
 public class ClientWeatherMixin {
 
-    @Inject(method = "isRaining", at = @At("HEAD"), cancellable = true)
-    private void onIsRaining(CallbackInfoReturnable<Boolean> cir) {
+    // 1. Дождь/Снег
+    @Inject(method = "getRainStrength", at = @At("HEAD"), cancellable = true)
+    private void onGetRainStrength(float partialTicks, CallbackInfoReturnable<Float> cir) {
         if (ClientVisualState.rainEnabled || ClientVisualState.snowEnabled) {
-            cir.setReturnValue(true);
+            cir.setReturnValue(1.0F); // 1.0F = максимальная сила дождя
         }
     }
 
-    @Inject(method = "isThundering", at = @At("HEAD"), cancellable = true)
-    private void onIsThundering(CallbackInfoReturnable<Boolean> cir) {
+    // 2. Гроза
+    @Inject(method = "getThunderStrength", at = @At("HEAD"), cancellable = true)
+    private void onGetThunderStrength(float partialTicks, CallbackInfoReturnable<Float> cir) {
         if (ClientVisualState.thunderEnabled) {
-            cir.setReturnValue(true);
+            cir.setReturnValue(1.0F); // 1.0F = максимальная сила грозы
         }
     }
 }
