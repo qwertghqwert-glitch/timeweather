@@ -25,8 +25,9 @@ public class WeatherScreen extends Screen {
     @Override
     protected void init() {
         int centerX = this.width / 2;
-        int startY = this.height / 2 - 100;
+        int startY = this.height / 2 - 112;
 
+        // 1. Вкл/выкл своего времени
         this.addButton(new Button(centerX - 100, startY, 200, 20,
                 new StringTextComponent("Своё время: " + (VisualState.customTimeEnabled ? "§aВКЛ" : "§cВЫКЛ")),
                 button -> {
@@ -34,6 +35,7 @@ public class WeatherScreen extends Screen {
                     button.setMessage(new StringTextComponent("Своё время: " + (VisualState.customTimeEnabled ? "§aВКЛ" : "§cВЫКЛ")));
                 }));
 
+        // 2. Ползунок времени
         double initialTime = VisualState.customTimeTicks / 24000.0;
         this.addButton(new AbstractSlider(centerX - 100, startY + 23, 200, 20, StringTextComponent.EMPTY, initialTime) {
             {
@@ -56,6 +58,7 @@ public class WeatherScreen extends Screen {
             }
         });
 
+        // 3. Кнопки выбора погоды
         VisualState.WeatherMode[] modes = VisualState.WeatherMode.values();
         for (int i = 0; i < modes.length; i++) {
             VisualState.WeatherMode mode = modes[i];
@@ -73,6 +76,7 @@ public class WeatherScreen extends Screen {
                     }));
         }
 
+        // 4. Ползунок усиления погоды
         this.addButton(new AbstractSlider(centerX - 100, startY + 116, 200, 20, StringTextComponent.EMPTY, VisualState.weatherIntensity) {
             {
                 this.updateMessage();
@@ -98,7 +102,16 @@ public class WeatherScreen extends Screen {
             }
         });
 
-        this.addButton(new AbstractSlider(centerX - 100, startY + 142, 200, 20, StringTextComponent.EMPTY, VisualState.fogIntensity) {
+        // 5. Переключатель прохождения осадков сквозь блоки/крыши
+        this.addButton(new Button(centerX - 100, startY + 139, 200, 20,
+                new StringTextComponent("Осадки сквозь блоки: " + (VisualState.weatherIgnoreRoof ? "§aВКЛ" : "§cВЫКЛ")),
+                button -> {
+                    VisualState.weatherIgnoreRoof = !VisualState.weatherIgnoreRoof;
+                    button.setMessage(new StringTextComponent("Осадки сквозь блоки: " + (VisualState.weatherIgnoreRoof ? "§aВКЛ" : "§cВЫКЛ")));
+                }));
+
+        // 6. Ползунок объёмной дымки
+        this.addButton(new AbstractSlider(centerX - 100, startY + 165, 200, 20, StringTextComponent.EMPTY, VisualState.fogIntensity) {
             {
                 this.updateMessage();
             }
@@ -116,7 +129,8 @@ public class WeatherScreen extends Screen {
             }
         });
 
-        this.addButton(new Button(centerX - 100, startY + 165, 200, 20,
+        // 7. Оттенок дымки
+        this.addButton(new Button(centerX - 100, startY + 188, 200, 20,
                 new StringTextComponent("Оттенок дымки: §e" + VisualState.fogStyle.displayName),
                 button -> {
                     VisualState.FogStyle[] styles = VisualState.FogStyle.values();
@@ -148,7 +162,7 @@ public class WeatherScreen extends Screen {
     @Override
     public void render(MatrixStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrixStack);
-        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, this.height / 2 - 116, 0xFFFFFF);
+        drawCenteredString(matrixStack, this.font, this.title, this.width / 2, this.height / 2 - 126, 0xFFFFFF);
         super.render(matrixStack, mouseX, mouseY, partialTicks);
     }
 
