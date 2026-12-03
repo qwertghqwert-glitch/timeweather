@@ -49,18 +49,17 @@ public abstract class WorldRendererMixin {
             method = "renderSnowAndRain",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/world/ClientWorld;getHeight(Lnet/minecraft/world/gen/Heightmap$Type;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/BlockPos;"
+                    target = "Lnet/minecraft/client/world/ClientWorld;getHeight(Lnet/minecraft/world/gen/Heightmap$Type;II)I"
             ),
             require = 0
     )
-    private BlockPos redirectWeatherHeight(ClientWorld world, Heightmap.Type type, BlockPos pos) {
+    private int redirectWeatherHeight(ClientWorld world, Heightmap.Type type, int x, int z) {
         if (!VisualState.weatherIgnoreRoof || VisualState.weatherMode == VisualState.WeatherMode.SERVER) {
-            return world.getHeight(type, pos);
+            return world.getHeight(type, x, z);
         }
         Minecraft mc = Minecraft.getInstance();
-        int playerY = mc.player != null ? (int) mc.player.getY() : pos.getY();
-        int groundY = getArenaAwareGroundY(world, pos.getX(), pos.getZ(), playerY);
-        return new BlockPos(pos.getX(), groundY, pos.getZ());
+        int playerY = mc.player != null ? (int) mc.player.getY() : 64;
+        return getArenaAwareGroundY(world, x, z, playerY);
     }
 
     @Inject(method = "renderSnowAndRain", at = @At("HEAD"))
