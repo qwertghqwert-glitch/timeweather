@@ -2,6 +2,8 @@ package com.example.visualweather.mixin;
 
 import com.example.visualweather.VisualState;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ActiveRenderInfo;
 import net.minecraft.client.renderer.LightTexture;
@@ -14,6 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Random;
@@ -23,6 +26,42 @@ public abstract class WorldRendererMixin {
 
     @Shadow
     private void renderSnowAndRain(LightTexture lightTexture, float partialTicks, double x, double y, double z) {}
+
+    private static int getArenaAwareGroundY(ClientWorld world, int x, int z, int playerY) {
+        int vanillaY = world.getHeight(Heightmap.Type.MOTION_BLOCKING, x, z);
+        if (!VisualState.weatherIgnoreRoof || VisualState.weatherMode == VisualState.WeatherMode.SERVER || vanillaY <= playerY + 8) {
+            return vanillaY;
+        }
+        int topScan = Math.min(255, playerY + 8);
+        int bottomScan = Math.max(0, playerY - 16);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        for (int cy = topScan; cy >= bottomScan; cy--) {
+            mutable.set(x, cy, z);
+            BlockState state = world.getBlockState(mutable);
+            if (state.getBlock() != Blocks.BARRIER && (state.getMaterial().blocksMotion() || !state.getFluidState().isEmpty())) {
+                return cy + 1;
+            }
+        }
+        return bottomScan;
+    }
+
+    @Redirect(
+            method = "renderSnowAndRain",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/world/ClientWorld;getHeight(Lnet/minecraft/world/gen/Heightmap$Type;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/BlockPos;"
+            ),
+            require = 0
+    )
+    private BlockPos redirectWeatherHeight(ClientWorld world, Heightmap.Type type, BlockPos pos) {
+        if (!VisualState.weatherIgnoreRoof || VisualState.weatherMode == VisualState.WeatherMode.SERVER) {
+            return world.getHeight(type, pos);
+        }
+        Minecraft mc = Minecraft.getInstance();
+        int playerY = mc.player != null ? (int) mc.player.getY() : pos.getY();
+        int groundY = getArenaAwareGroundY(world, pos.getX(), pos.getZ(), playerY);
+        return new BlockPos(pos.getX(), groundY, pos.getZ());
+    }
 
     @Inject(method = "renderSnowAndRain", at = @At("HEAD"))
     private void onRenderWeatherHead(LightTexture lightTexture, float partialTicks, double x, double y, double z, CallbackInfo ci) {
@@ -37,7 +76,6 @@ public abstract class WorldRendererMixin {
                 && VisualState.weatherMode != VisualState.WeatherMode.CLEAR) {
 
             VisualState.isExtraWeatherPass = true;
-            // До 8 плотных слоёв настоящих осадков (в 4 раза сильнее)
             int extraPasses = (int) Math.ceil(VisualState.weatherIntensity * 8.0F);
 
             for (int i = 1; i <= extraPasses; i++) {
@@ -46,7 +84,6 @@ public abstract class WorldRendererMixin {
                 float dirZ = (i % 2 == 0) ? 0.55F : -0.45F;
                 RenderSystem.rotatef(tiltAngle, 1.0F, 0.0F, dirZ);
 
-                // Смещение сетки по X, Y и Z, чтобы слои не накладывались друг на друга
                 double offsetX = Math.sin(i * 1.7D) * 0.48D;
                 double offsetZ = Math.cos(i * 1.7D) * 0.48D;
                 double offsetY = (i % 4) * 0.25D;
@@ -85,14 +122,12 @@ public abstract class WorldRendererMixin {
             for (int i = 0; i < count; i++) {
                 double px = center.getX() + (rand.nextDouble() - 0.5D) * 24.0D;
                 double pz = center.getZ() + (rand.nextDouble() - 0.5D) * 24.0D;
-                int groundY = world.getHeight(Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(px), (int) Math.floor(pz));
+                int groundY = getArenaAwareGroundY(world, (int) Math.floor(px), (int) Math.floor(pz), center.getY());
 
                 if (VisualState.weatherMode == VisualState.WeatherMode.SNOW) {
-                    // Ярко-белые вихревые снежинки метели (без серого пепла)
                     double py = Math.max(groundY + 0.5D, center.getY() + (rand.nextDouble() - 0.3D) * 14.0D);
                     world.addParticle(ParticleTypes.FIREWORK, px, py, pz, windX, -0.14D, windZ);
                 } else {
-                    // Белые градины и брызги на земле при ливне/грозе
                     double py = Math.max(groundY + 1.0D, center.getY() + 2.0D + rand.nextDouble() * 12.0D);
                     world.addParticle(ParticleTypes.FIREWORK, px, py, pz, windX * 0.8D, -1.15D, windZ * 0.8D);
                     if (groundY <= center.getY() + 12) {
