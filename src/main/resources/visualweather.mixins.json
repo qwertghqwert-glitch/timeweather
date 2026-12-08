@@ -9,7 +9,8 @@
     "ClientWorldInfoMixin",
     "BiomeMixin",
     "DimensionTypeMixin",
-    "WorldRendererMixin"
+    "WorldRendererMixin",
+    "LightTextureMixin"
   ],
   "injectors": {
     "defaultRequire": 1
