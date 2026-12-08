@@ -9,8 +9,11 @@ public class VisualState {
     public static boolean isExtraWeatherPass = false;
 
     public static float weatherIntensity = 0.0F;
-    public static boolean weatherIgnoreRoof = true; // Осадки сквозь блоки/крыши
+    public static boolean weatherIgnoreRoof = true;
     public static float fogIntensity = 0.0F;
+
+    // Анти-слепота и прозрачная вода
+    public static boolean antiBlindness = true;
 
     // Секретный FOV
     public static boolean customFovEnabled = false;
