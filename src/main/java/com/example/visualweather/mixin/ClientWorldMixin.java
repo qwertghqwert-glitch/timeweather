@@ -3,7 +3,6 @@ package com.example.visualweather.mixin;
 import com.example.visualweather.VisualState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.Heightmap;
 import org.spongepowered.asm.mixin.Mixin;
@@ -57,24 +56,6 @@ public abstract class ClientWorldMixin {
                 int vanillaY = cir.getReturnValueI();
                 if (vanillaY > playerY + 4) {
                     cir.setReturnValue(WorldRendererMixin.getArenaAwareGroundY((World) (Object) this, x, z, playerY, vanillaY));
-                }
-            }
-        }
-    }
-
-    @Inject(method = "getHeightmapPos", at = @At("RETURN"), cancellable = true)
-    private void onGetHeightmapPos(Heightmap.Type heightmapType, BlockPos pos, CallbackInfoReturnable<BlockPos> cir) {
-        if ((Object) this instanceof ClientWorld
-                && heightmapType == Heightmap.Type.MOTION_BLOCKING
-                && VisualState.weatherIgnoreRoof
-                && VisualState.weatherMode != VisualState.WeatherMode.SERVER) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null) {
-                int playerY = (int) mc.player.getY();
-                BlockPos vanillaPos = cir.getReturnValue();
-                if (vanillaPos.getY() > playerY + 4) {
-                    int newY = WorldRendererMixin.getArenaAwareGroundY((World) (Object) this, pos.getX(), pos.getZ(), playerY, vanillaPos.getY());
-                    cir.setReturnValue(new BlockPos(pos.getX(), newY, pos.getZ()));
                 }
             }
         }
