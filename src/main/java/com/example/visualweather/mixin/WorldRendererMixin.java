@@ -11,12 +11,12 @@ import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particles.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.gen.Heightmap;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Random;
@@ -27,13 +27,12 @@ public abstract class WorldRendererMixin {
     @Shadow
     private void renderSnowAndRain(LightTexture lightTexture, float partialTicks, double x, double y, double z) {}
 
-    private static int getArenaAwareGroundY(ClientWorld world, int x, int z, int playerY) {
-        int vanillaY = world.getHeight(Heightmap.Type.MOTION_BLOCKING, x, z);
-        if (!VisualState.weatherIgnoreRoof || VisualState.weatherMode == VisualState.WeatherMode.SERVER || vanillaY <= playerY + 8) {
+    public static int getArenaAwareGroundY(World world, int x, int z, int playerY, int vanillaY) {
+        if (!VisualState.weatherIgnoreRoof || VisualState.weatherMode == VisualState.WeatherMode.SERVER || vanillaY <= playerY + 4) {
             return vanillaY;
         }
-        int topScan = Math.min(255, playerY + 8);
-        int bottomScan = Math.max(0, playerY - 16);
+        int topScan = Math.min(255, playerY + 4);
+        int bottomScan = Math.max(0, playerY - 24);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         for (int cy = topScan; cy >= bottomScan; cy--) {
             mutable.set(x, cy, z);
@@ -43,23 +42,6 @@ public abstract class WorldRendererMixin {
             }
         }
         return bottomScan;
-    }
-
-    @Redirect(
-            method = "renderSnowAndRain",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/world/ClientWorld;getHeight(Lnet/minecraft/world/gen/Heightmap$Type;II)I"
-            ),
-            require = 0
-    )
-    private int redirectWeatherHeight(ClientWorld world, Heightmap.Type type, int x, int z) {
-        if (!VisualState.weatherIgnoreRoof || VisualState.weatherMode == VisualState.WeatherMode.SERVER) {
-            return world.getHeight(type, x, z);
-        }
-        Minecraft mc = Minecraft.getInstance();
-        int playerY = mc.player != null ? (int) mc.player.getY() : 64;
-        return getArenaAwareGroundY(world, x, z, playerY);
     }
 
     @Inject(method = "renderSnowAndRain", at = @At("HEAD"))
@@ -121,7 +103,9 @@ public abstract class WorldRendererMixin {
             for (int i = 0; i < count; i++) {
                 double px = center.getX() + (rand.nextDouble() - 0.5D) * 24.0D;
                 double pz = center.getZ() + (rand.nextDouble() - 0.5D) * 24.0D;
-                int groundY = getArenaAwareGroundY(world, (int) Math.floor(px), (int) Math.floor(pz), center.getY());
+                int ix = (int) Math.floor(px);
+                int iz = (int) Math.floor(pz);
+                int groundY = world.getHeight(Heightmap.Type.MOTION_BLOCKING, ix, iz);
 
                 if (VisualState.weatherMode == VisualState.WeatherMode.SNOW) {
                     double py = Math.max(groundY + 0.5D, center.getY() + (rand.nextDouble() - 0.3D) * 14.0D);
